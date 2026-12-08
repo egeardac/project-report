@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loopbook · Project report</title>
+<!--
+  REFERENCE TEMPLATE for the project-report skill.
+  "Loopbook" is a fictional example. Its content only shows how components are used:
+  never copy its facts, numbers or wording into a real report.
+  Keep the CSS, the type scale, the tab script and the print/mobile rules.
+
+  Component → view map
+    Overview / mvp      .hero  .grid2 .tile  ol.rules  table.cmp  .limits  .loop .chip
+    System              .flow .blk .arr  .sysd .lane .row .conn .n  ol.path  table.cmp  .gone
+    Cost                .hero  .grid2 .tile  table.cmp.plain  ol.rules
+    Roadmap             section(.done|.focus) .dot .sec-head .theme  .cards .card(.big) .tag  .goal
+  Every table.cmp turns into one card per row on phones: give every <td> after
+  the first a data-label="<column header>". Add class "plain" when no column is highlighted.
+-->
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --canvas:#F3F3F2;--ink:#111;--surface:#fff;--fill:#E9E9E7;--muted:#555;--line:#E0E0DE;--accent:#C2185B;--accent-bg:#FBE9F0;
+    /* type scale: use only these five sizes */
+    --fs-1:32px;--fs-2:24px;--fs-3:18px;--fs-body:16px;--fs-label:14px;
+    --lh:1.5;
+  }
+  *{box-sizing:border-box;margin:0}
+  body{font-family:Rubik,system-ui,sans-serif;font-size:var(--fs-body);line-height:var(--lh);background:var(--canvas);color:var(--ink);padding:48px 24px}
+  .wrap{max-width:1040px;margin:0 auto}
+  header{margin-bottom:28px}
+  .brand{font-size:var(--fs-2);display:flex;align-items:center;gap:10px;line-height:1.2}.brand b{font-weight:700}
+  .brand svg{width:32px;height:32px;flex:none;color:var(--accent)}
+  h1{font-size:var(--fs-1);font-weight:700;line-height:1.2;margin-top:10px}
+  /* uppercase micro-labels share one style */
+  .lbl,.hero .k,.tile .ic,.blk .st,.lane > .zl,table.cmp th{font-size:var(--fs-label);font-weight:700;color:var(--muted);letter-spacing:.03em;text-transform:uppercase;line-height:1.3}
+
+  /* tabs (omit the <nav> entirely for a single-view report) */
+  .tabs{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;padding:12px 0;margin:0 0 28px;background:var(--canvas)}
+  .tabs button{font:inherit;font-size:var(--fs-body);padding:8px 20px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;transition:background .15s,color .15s;min-height:42px}
+  .tabs button:hover{border-color:var(--ink)}
+  .tabs button[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .view{display:none}
+  .view.on{display:block}
+  .vh{font-size:var(--fs-2);font-weight:700;line-height:1.25;margin-bottom:16px}
+  h3.sh{font-size:var(--fs-2);font-weight:700;line-height:1.25;margin:44px 0 16px}
+
+  /* hero, tiles, rules, tables, limits */
+  .hero{background:var(--surface);border:2px solid var(--accent);border-radius:16px;padding:24px}
+  .hero .k{color:var(--accent)}
+  .hero .big{font-size:var(--fs-2);font-weight:700;line-height:1.3;margin-top:6px}
+  .hero p{color:var(--muted);margin-top:10px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+  .tile .ic{color:var(--accent);margin-bottom:4px}
+  .tile h4{font-size:var(--fs-3);font-weight:700;line-height:1.3;margin-bottom:6px}
+  .tile p{color:var(--muted)}
+  ol.rules{list-style:none;padding:0;display:flex;flex-direction:column;gap:10px;counter-reset:r}
+  ol.rules li{counter-increment:r;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px 16px 60px;position:relative}
+  ol.rules li::before{content:counter(r);position:absolute;left:18px;top:16px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:700;font-size:var(--fs-label)}
+  ol.rules li b{display:block;font-size:var(--fs-3);line-height:1.35}
+  ol.rules li span{color:var(--muted)}
+  table.cmp{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  table.cmp th{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--fill)}
+  table.cmp td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  table.cmp tr:last-child td{border-bottom:0}
+  table.cmp td:first-child{font-weight:700;width:24%}
+  table.cmp td:nth-child(2){color:var(--muted)}
+  table.cmp td:nth-child(3){background:var(--accent-bg)}
+  table.cmp.plain td:nth-child(2){color:var(--ink)}
+  table.cmp.plain td:nth-child(3){background:transparent}
+  .limits{background:var(--surface);border:1px dashed #bdbdbb;border-radius:12px;padding:18px}
+  .limits ul{padding-left:20px;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+  .limits ul b{color:var(--ink)}
+  .loop{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+  .loop .chip{background:var(--fill);border-radius:99px;padding:6px 14px}
+  .loop .chip.hot{background:var(--accent);color:#fff}
+  .loop .a{color:#888}
+
+  /* system: simple flow */
+  .flow{display:flex;align-items:stretch}
+  .blk{flex:1 1 0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+  .blk b{font-size:var(--fs-body);line-height:1.35}
+  .blk span{color:var(--muted);line-height:1.4}
+  .blk.star{border:2px solid var(--accent)}
+  .blk.app{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .blk.app .st,.blk.app span{color:#d6d6d6}
+  .arr{flex:none;width:28px;display:grid;place-items:center;color:#888;font-size:20px}
+  /* system: detailed diagram, lanes stacked top to bottom, numbered badges follow one request */
+  .lane{border:1.5px dashed #bdbdbb;border-radius:16px;padding:40px 14px 14px;position:relative}
+  .lane > .zl{position:absolute;top:12px;left:16px}
+  .lane.hl{border-color:#e7a5c0}
+  .lane.ext{border-style:dotted;border-color:#9a9a98}
+  .row{display:flex;align-items:stretch}
+  .sysd .blk{position:relative}
+  .sysd .stack{display:flex;flex-direction:column;gap:10px;flex:1 1 0;min-width:0}
+  .sysd .stack .blk{flex:1 1 auto}
+  .logos{display:flex;gap:6px;align-items:center;height:24px;margin-bottom:2px}
+  .logos img{width:22px;height:22px}
+  .logos .tx{flex:none;min-width:22px;height:22px;padding:0 5px;border-radius:5px;display:grid;place-items:center;font-weight:700;font-size:var(--fs-label);color:#fff;background:#111}
+  .blk.app .logos img{filter:invert(1)}
+  .sysd .blk .n,.n{position:absolute;top:-11px;right:-8px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-size:var(--fs-label);font-weight:700;display:grid;place-items:center;box-shadow:0 0 0 2px var(--canvas);line-height:1}
+  .conn{display:flex;justify-content:space-around;padding:6px 0;font-size:var(--fs-label);color:var(--muted)}
+  .conn span{display:flex;align-items:center;gap:6px}
+  .conn i{font-style:normal;font-size:18px;color:#888}
+  ol.path{padding-left:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:10px 28px;color:var(--muted)}
+  ol.path li{display:flex;gap:10px}
+  ol.path li b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-size:var(--fs-label);display:grid;place-items:center}
+  ol.path li em{font-style:normal;color:var(--ink);font-weight:700}
+  .gone{margin-top:14px;color:var(--muted);border-top:2px dashed #bdbdbb;padding-top:10px}
+  .gone b{color:var(--ink)}
+
+  /* roadmap timeline */
+  section{position:relative;padding-left:32px;margin-bottom:36px}
+  section::before{content:"";position:absolute;left:8px;top:10px;bottom:-36px;width:2px;background:var(--line)}
+  section:last-of-type::before{display:none}
+  .dot{position:absolute;left:0;top:7px;width:18px;height:18px;border-radius:50%;background:var(--surface);border:3px solid var(--ink)}
+  .done .dot{background:var(--ink)}
+  .focus .dot{border-color:var(--accent);background:var(--accent)}
+  .sec-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin-bottom:12px}
+  .sec-head h2{font-size:var(--fs-2);font-weight:700;line-height:1.3}
+  .sec-head span{font-size:var(--fs-label);color:var(--muted)}
+  .theme{font-size:var(--fs-3);margin:-4px 0 14px;color:var(--accent);font-weight:700;line-height:1.35}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .cards .card.big,.cards .card:only-child{grid-column:1 / -1}
+  .tag{display:inline-block;font-size:var(--fs-label);padding:2px 10px;border-radius:99px;background:var(--fill);color:var(--muted);margin-bottom:8px}
+  .done .tag{background:#111;color:#fff}
+  .focus .tag{background:var(--accent);color:#fff}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;
+        transition:transform .2s ease,box-shadow .2s ease;position:relative;outline:none}
+  .card:hover,.card:focus-visible{transform:scale(1.02);box-shadow:0 12px 32px rgba(0,0,0,.12);z-index:2}
+  .card:focus-visible{border-color:var(--ink)}
+  .card.big{border:2px solid var(--accent)}
+  .card h3{font-size:var(--fs-3);font-weight:700;line-height:1.35;margin-bottom:6px}
+  .card p{color:var(--muted)}
+  .card ul{color:var(--muted);padding-left:20px;margin-top:0;max-height:0;overflow:hidden;transition:max-height .25s ease,margin-top .25s ease}
+  .card:hover ul,.card:focus-visible ul{max-height:400px;margin-top:8px}
+  .goal{margin-top:14px;color:var(--muted);border-top:2px dashed #bdbdbb;padding-top:10px}
+  .goal b{color:var(--ink)}
+
+  @media (max-width:760px){
+    body{padding:32px 16px}
+    .flow,.row{flex-direction:column}
+    .arr{width:auto;height:26px;transform:rotate(90deg)}
+    ol.path,.cards{grid-template-columns:1fr}
+    .conn{flex-direction:column;align-items:center;gap:2px}
+  }
+  @media (max-width:640px){
+    :root{--fs-1:28px;--fs-2:22px}
+    .grid2{grid-template-columns:1fr}
+    table.cmp td:first-child{width:auto}
+    /* tables become one small card per row; the column name comes from data-label */
+    table.cmp,table.cmp tbody,table.cmp tr{display:block}
+    table.cmp thead{display:none}
+    table.cmp tr{padding:14px 16px;border-bottom:1px solid var(--line)}
+    table.cmp tr:last-child{border-bottom:0}
+    table.cmp td,table.cmp td:first-child{display:block;width:auto;padding:0;border:0;background:none}
+    table.cmp td+td{margin-top:8px}
+    table.cmp td[data-label]::before{content:attr(data-label);display:block;font-size:var(--fs-label);font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+  }
+  @media (prefers-reduced-motion:reduce){.card,.card ul{transition:none}.card:hover,.card:focus-visible{transform:none}}
+  @media print{.tabs{display:none}.view{display:block!important;margin-bottom:32px}.card ul{max-height:none;margin-top:8px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="6" width="9" height="20" rx="2" fill="currentColor"/><rect x="17" y="6" width="10" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><span>Loop<b>book</b></span></div>
+  <h1>Swap books with your neighbours</h1>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Views">
+  <button role="tab" id="t-overview" aria-controls="overview" data-v="overview">Overview</button>
+  <button role="tab" id="t-system" aria-controls="system" data-v="system">System</button>
+  <button role="tab" id="t-cost" aria-controls="cost" data-v="cost">Cost</button>
+  <button role="tab" id="t-roadmap" aria-controls="roadmap" data-v="roadmap">Roadmap</button>
+</nav>
+
+<!-- ============ OVERVIEW (mvp) ============ -->
+<div class="view" id="overview" role="tabpanel" aria-labelledby="t-overview">
+  <div class="hero">
+    <div class="k">Core value</div>
+    <div class="big">Lend and swap physical books within walking distance.</div>
+    <p>List a book by scanning its barcode, find books nearby on a map, agree on a handover in the app. No shipping, no payments.</p>
+  </div>
+
+  <h3 class="sh">Problem</h3>
+  <div class="grid2">
+    <div class="tile"><div class="ic">Problem</div><h4>Books sit unread</h4><p>Owned books are rarely reread; reselling is slow.</p></div>
+    <div class="tile"><div class="ic">Gap</div><h4>Marketplaces are too wide</h4><p>Resale apps are built around price and shipping, not proximity.</p></div>
+    <div class="tile"><div class="ic">Enabler</div><h4>Barcode = full listing</h4><p>An ISBN scan fills in title, author and cover.</p></div>
+    <div class="tile"><div class="ic">Trust</div><h4>Neighbours, not strangers</h4><p>Small radius and visible swap history.</p></div>
+  </div>
+
+  <h3 class="sh">Principles</h3>
+  <ol class="rules">
+    <li><b>Distance first.</b><span>Results are sorted by walking distance. Default radius: 2 km.</span></li>
+    <li><b>No money changes hands.</b><span>Swaps and loans only.</span></li>
+    <li><b>Location stays fuzzy.</b><span>Other users see a 300 m area until both sides confirm a handover.</span></li>
+  </ol>
+
+  <h3 class="sh">MVP scope</h3>
+  <table class="cmp">
+    <thead><tr><th>Area</th><th>In the MVP</th><th>Later</th></tr></thead>
+    <tbody>
+      <tr><td>Listing</td><td data-label="In the MVP">ISBN scan, condition, swap or lend</td><td data-label="Later">Manual entry for books without ISBN</td></tr>
+      <tr><td>Discovery</td><td data-label="In the MVP">Map and list within a radius, search by title</td><td data-label="Later">Recommendations</td></tr>
+      <tr><td>Handover</td><td data-label="In the MVP">Request, accept, in-app chat, "done" button</td><td data-label="Later">Suggested meeting points</td></tr>
+      <tr><td>Trust</td><td data-label="In the MVP">Phone sign-in, swap count, report button</td><td data-label="Later">Ratings and verified profiles</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sh">Growth loop</h3>
+  <div class="loop">
+    <span class="chip">Someone lists books</span><span class="a">→</span>
+    <span class="chip">Neighbours see a full map</span><span class="a">→</span>
+    <span class="chip hot">First swap happens</span><span class="a">→</span>
+    <span class="chip">They list their own shelf</span><span class="a">↺</span>
+  </div>
+
+  <h3 class="sh">Trade-offs</h3>
+  <div class="limits">
+    <ul>
+      <li><b>One city at launch.</b></li>
+      <li><b>No in-app payments.</b></li>
+      <li><b>No shipping.</b></li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============ SYSTEM ============ -->
+<div class="view" id="system" role="tabpanel" aria-labelledby="t-system">
+  <h2 class="vh">How a swap happens</h2>
+  <div class="flow">
+    <div class="blk"><span class="st">1 · Owner</span><b>Scans a book</b><span>ISBN barcode</span></div>
+    <div class="arr" aria-hidden="true">→</div>
+    <div class="blk star"><span class="st">2 · API</span><b>Builds the listing</b><span>ISBN lookup, cover, fuzzy location</span></div>
+    <div class="arr" aria-hidden="true">→</div>
+    <div class="blk"><span class="st">3 · Neighbour</span><b>Finds it on the map</b><span>Sorted by distance</span></div>
+    <div class="arr" aria-hidden="true">→</div>
+    <div class="blk app"><span class="st">4 · App</span><b>Request and chat</b><span>Push to the owner</span></div>
+    <div class="arr" aria-hidden="true">→</div>
+    <div class="blk"><span class="st">5 · Result</span><b>Handover</b><span>Both tap "done"</span></div>
+  </div>
+
+  <h3 class="sh">System diagram</h3>
+  <div class="sysd" role="img" aria-label="System diagram with phone, cloud and third-party service layers. The steps are listed in the numbered list below the diagram.">
+    <div class="lane"><span class="zl">Phone · iOS and Android</span>
+      <div class="row">
+        <div class="blk"><span class="n">1</span><div class="logos"><img src="https://cdn.simpleicons.org/expo" alt="" onerror="this.remove()"><img src="https://cdn.simpleicons.org/react" alt="" onerror="this.remove()"></div><b>Loopbook app</b><span>Expo · React Native</span></div>
+        <div class="arr" aria-hidden="true">→</div>
+        <div class="blk app"><span class="n">7</span><div class="logos"><span class="tx">QR</span></div><b>Handover screen</b><span>Two-phone confirmation</span></div>
+        <div class="arr" aria-hidden="true"> </div>
+        <div class="blk"><div class="logos"><img src="https://cdn.simpleicons.org/mapbox" alt="" onerror="this.remove()"></div><b>Map view</b><span>Mapbox</span></div>
+      </div>
+    </div>
+    <div class="conn" aria-hidden="true"><span><i>↓</i> HTTPS · JWT</span><span><i>↑</i> listings, chat, push</span></div>
+    <div class="lane hl"><span class="zl">Cloud</span>
+      <div class="row">
+        <div class="blk"><span class="n">2</span><div class="logos"><img src="https://cdn.simpleicons.org/supabase" alt="" onerror="this.remove()"></div><b>Supabase Auth</b><span>Phone sign-in</span></div>
+        <div class="arr" aria-hidden="true">→</div>
+        <div class="blk star"><span class="n">3</span><div class="logos"><img src="https://cdn.simpleicons.org/hono" alt="" onerror="this.remove()"><img src="https://cdn.simpleicons.org/flydotio" alt="" onerror="this.remove()"></div><b>API · Hono on Fly.io</b><span>Listings, requests, rate limits</span></div>
+        <div class="arr" aria-hidden="true">⇄</div>
+        <div class="blk"><span class="n">4</span><div class="logos"><img src="https://cdn.simpleicons.org/postgresql" alt="" onerror="this.remove()"></div><b>Postgres + PostGIS</b><span>Users, books, swaps</span></div>
+        <div class="arr" aria-hidden="true">→</div>
+        <div class="blk"><div class="logos"><img src="https://cdn.simpleicons.org/cloudflare" alt="" onerror="this.remove()"></div><b>Cloudflare R2</b><span>Condition photos</span></div>
+      </div>
+    </div>
+    <div class="conn" aria-hidden="true"><span><i>↓</i> lookups, notifications</span><span><i>↑</i> metadata, receipts</span></div>
+    <div class="lane ext"><span class="zl">Third-party services</span>
+      <div class="row">
+        <div class="blk"><span class="n">5</span><div class="logos"><span class="tx">ISBN</span></div><b>Open Library API</b><span>Title, author, cover by ISBN</span></div>
+        <div class="arr" aria-hidden="true"> </div>
+        <div class="stack">
+          <div class="blk"><span class="n">6</span><div class="logos"><img src="https://cdn.simpleicons.org/firebase" alt="" onerror="this.remove()"></div><b>Push notifications</b><span>Expo Push → FCM, APNs</span></div>
+          <div class="blk"><div class="logos"><img src="https://cdn.simpleicons.org/sentry" alt="" onerror="this.remove()"></div><b>Error tracking</b><span>Sentry</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="sh">Request path</h3>
+  <ol class="path">
+    <li><b>1</b><span><em>Owner scans a book.</em> The app reads the ISBN barcode.</span></li>
+    <li><b>2</b><span><em>Session is checked.</em> Supabase Auth issues a token.</span></li>
+    <li><b>3</b><span><em>Listing is created.</em> Validation and rate limits.</span></li>
+    <li><b>4</b><span><em>Location is fuzzed.</em> Stored as a 300 m grid cell.</span></li>
+    <li><b>5</b><span><em>Metadata is filled in.</em> From Open Library, cached.</span></li>
+    <li><b>6</b><span><em>Neighbour requests it.</em> Push notification to the owner.</span></li>
+    <li><b>7</b><span><em>Handover is confirmed.</em> Both phones tap "done".</span></li>
+  </ol>
+
+  <h3 class="sh">Services</h3>
+  <table class="cmp">
+    <thead><tr><th>Service</th><th>Responsibility</th><th>Why this one</th></tr></thead>
+    <tbody>
+      <tr><td>Expo (React Native)</td><td data-label="Responsibility">iOS and Android apps, barcode scanner</td><td data-label="Why this one">One codebase for both platforms</td></tr>
+      <tr><td>Supabase</td><td data-label="Responsibility">Auth, Postgres with PostGIS</td><td data-label="Why this one">Geo queries and auth in one service</td></tr>
+      <tr><td>Hono on Fly.io</td><td data-label="Responsibility">Business rules, rate limits</td><td data-label="Why this one">Same language as the app (TypeScript)</td></tr>
+      <tr><td>Cloudflare R2</td><td data-label="Responsibility">Photo storage</td><td data-label="Why this one">No egress fees</td></tr>
+      <tr><td>Open Library</td><td data-label="Responsibility">Book metadata and covers</td><td data-label="Why this one">Free and open</td></tr>
+    </tbody>
+  </table>
+  <div class="gone"><b>Rejected:</b> Firebase Firestore · Google Maps SDK · self-hosted chat server</div>
+</div>
+
+<!-- ============ COST ============ -->
+<div class="view" id="cost" role="tabpanel" aria-labelledby="t-cost">
+  <div class="hero">
+    <div class="k">Monthly cost at 10k users</div>
+    <div class="big">~$75 / month</div>
+  </div>
+
+  <h3 class="sh">Fixed and variable</h3>
+  <div class="grid2">
+    <div class="tile"><div class="ic">Fixed</div><h4>Platforms · ~$45/mo</h4><p>Supabase Pro, Fly.io, domain and email</p></div>
+    <div class="tile"><div class="ic">Fixed · yearly</div><h4>App stores · ~$10/mo</h4><p>Apple Developer, Google Play</p></div>
+    <div class="tile"><div class="ic">Variable</div><h4>Maps · ~$0–20/mo</h4><p>Mapbox, per monthly user</p></div>
+    <div class="tile"><div class="ic">Variable</div><h4>Photos · ~$1–5/mo</h4><p>R2 storage</p></div>
+  </div>
+
+  <h3 class="sh">Cost by scale</h3>
+  <table class="cmp plain">
+    <thead><tr><th>Item</th><th>10k users</th><th>50k users</th><th>250k users</th></tr></thead>
+    <tbody>
+      <tr><td>Supabase</td><td data-label="10k users">$25</td><td data-label="50k users">$25–60</td><td data-label="250k users">$150–300</td></tr>
+      <tr><td>Fly.io API</td><td data-label="10k users">$12</td><td data-label="50k users">$30</td><td data-label="250k users">$120</td></tr>
+      <tr><td>Mapbox</td><td data-label="10k users">$0</td><td data-label="50k users">$100</td><td data-label="250k users">$900</td></tr>
+      <tr><td>R2, push, Sentry</td><td data-label="10k users">$5</td><td data-label="50k users">$30</td><td data-label="250k users">$110</td></tr>
+      <tr><td>Total / month</td><td data-label="10k users"><b>~$75</b></td><td data-label="50k users"><b>~$220</b></td><td data-label="250k users"><b>~$1,400</b></td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sh">Cost rules</h3>
+  <ol class="rules">
+    <li><b>Maps are the first cost cliff.</b><span>Switch to self-hosted tiles before the Mapbox free tier runs out.</span></li>
+    <li><b>Never serve original photos.</b><span>Resize to 800 px on upload.</span></li>
+    <li><b>Cache every ISBN lookup.</b><span>One Open Library call per ISBN per month.</span></li>
+  </ol>
+</div>
+
+<!-- ============ ROADMAP ============ -->
+<div class="view" id="roadmap" role="tabpanel" aria-labelledby="t-roadmap">
+<section class="done">
+  <div class="dot"></div>
+  <div class="sec-head"><h2>Phase 0 · Validation</h2><span>Done</span></div>
+  <div class="cards">
+    <article class="card" tabindex="0"><span class="tag">Done</span><h3>Paper prototype with two book clubs</h3><p>30 people, shared spreadsheet, six weeks.</p><ul><li>83 swaps, 71% within 1 km</li></ul></article>
+  </div>
+</section>
+
+<section class="focus">
+  <div class="dot"></div>
+  <div class="sec-head"><h2>Phase 1 · MVP</h2><span>Now</span></div>
+  <p class="theme">Scan, find, swap in one city</p>
+  <div class="cards">
+    <article class="card big" tabindex="0"><span class="tag">Focus</span><h3>Barcode listing</h3><p>Scan, condition, swap or lend.</p><ul><li>Open Library lookup with cache</li><li>Fallback: cover photo</li></ul></article>
+    <article class="card" tabindex="0"><span class="tag">New</span><h3>Map and request flow</h3><p>Radius map, request, chat, "done" confirmation.</p></article>
+    <article class="card" tabindex="0"><span class="tag">New</span><h3>Basic safety</h3><p>Phone sign-in, fuzzy location, report button.</p></article>
+  </div>
+  <div class="goal"><b>Done when:</b> 500 users have listed a book and 100 swaps are completed.</div>
+</section>
+
+<section>
+  <div class="dot"></div>
+  <div class="sec-head"><h2>Phase 2 · Public launch</h2><span>Next</span></div>
+  <p class="theme">App stores and local partnerships</p>
+  <div class="cards">
+    <article class="card big" tabindex="0"><span class="tag">Focus</span><h3>Store release</h3><p>TestFlight and Play internal testing, then public release.</p></article>
+    <article class="card" tabindex="0"><span class="tag">Growth</span><h3>Library partnerships</h3><p>Libraries list their discard shelves.</p></article>
+    <article class="card" tabindex="0"><span class="tag">Infra</span><h3>Self-hosted map tiles</h3><p>Replace paid map tiles.</p></article>
+  </div>
+  <div class="goal"><b>Done when:</b> live in both stores; 30% of new users swap in their first month.</div>
+</section>
+</div>
+
+</div>
+<script>
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll('.tabs button'));
+  var views=[].slice.call(document.querySelectorAll('.view'));
+  if(!views.length) return;
+  if(!tabs.length){views[0].classList.add('on');return;}
+  function show(id,push){
+    if(!views.some(function(v){return v.id===id})) id=views[0].id;
+    views.forEach(function(v){v.classList.toggle('on',v.id===id)});
+    tabs.forEach(function(t){var on=t.dataset.v===id;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1});
+    if(push) history.replaceState(null,'','#'+id);
+  }
+  tabs.forEach(function(t,i){
+    t.addEventListener('click',function(){show(t.dataset.v,true)});
+    t.addEventListener('keydown',function(e){
+      var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;
+      if(!d) return;
+      var n=tabs[(i+d+tabs.length)%tabs.length]; n.focus(); show(n.dataset.v,true);
+    });
+  });
+  window.addEventListener('hashchange',function(){show(location.hash.slice(1),false)});
+  show(location.hash.slice(1),false);
+  /* a #view link should open the tab, not jump past the header */
+  window.addEventListener('load',function(){if(location.hash) window.scrollTo(0,0)});
+})();
+</script>
+</body>
+</html>
